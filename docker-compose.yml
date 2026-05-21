@@ -1,0 +1,23 @@
+version: '3.8'
+
+volumes:
+  postgres_data:
+
+services:
+  db:
+    image: postgres:15
+    container_name: infrabroker-postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: infrabroker
+      POSTGRES_USER: infrabroker_user
+      POSTGRES_PASSWORD: infrabroker_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U infrabroker_user -d infrabroker"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
